@@ -1,0 +1,15 @@
+groups:
+  - name: api-availability
+    rules:
+      - alert: FastErrorBudgetBurn
+        expr: |
+          (sum(rate(http_requests_total{job="api",code=~"5.."}[5m]))
+          / sum(rate(http_requests_total{job="api"}[5m])) > 0.0144)
+          and
+          (sum(rate(http_requests_total{job="api",code=~"5.."}[1h]))
+          / sum(rate(http_requests_total{job="api"}[1h])) > 0.0144)
+        for: 2m
+        labels:
+          severity: page
+        annotations:
+          summary: API error budget is burning quickly
